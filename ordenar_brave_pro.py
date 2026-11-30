@@ -1,10 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 ATM Software Labs
+"""Brave Bookmark Organizer: organizador local de marcadores de Brave.
+
+Proyecto independiente, sin afiliación con Brave Software, Inc.
+Se ofrece «tal cual», sin garantía. Consulta LICENSE y DISCLAIMER.md.
+"""
+from __future__ import annotations
+
 import argparse
 import concurrent.futures
+import ipaddress
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
+import sys
 import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -13,22 +25,26 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-C_CYAN = "\033[96m"
-C_GREEN = "\033[92m"
-C_YELLOW = "\033[93m"
-C_RED = "\033[91m"
-C_DIM = "\033[90m"
-C_BOLD = "\033[1m"
-C_RESET = "\033[0m"
+USE_COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+
+
+def _c(codigo: str) -> str:
+    return codigo if USE_COLOR else ""
+
+
+C_CYAN = _c("\033[96m")
+C_GREEN = _c("\033[92m")
+C_YELLOW = _c("\033[93m")
+C_RED = _c("\033[91m")
+C_DIM = _c("\033[90m")
+C_BOLD = _c("\033[1m")
+C_RESET = _c("\033[0m")
+
+__version__ = "2.0.0"
 
 WEBKIT_EPOCH_OFFSET_US = 11644473600 * 1_000_000
 
-EXCLUIR_POR_DEFECTO = [
-    "isardvdi",
-    "gestioeducativa.gencat.cat",
-    "empresaiformacio.org",
-    "sbid",
-]
+EXCLUIR_POR_DEFECTO: list[str] = []
 
 TAXONOMIA_BASE = {
     "Redes": {
@@ -82,7 +98,7 @@ TAXONOMIA_BASE = {
         ],
         "Mods": [
             "promods.net", "truckersmp.com", "krashnz.com", "modsfire.com",
-            "nexusmods.com", "steamunlocked.net"
+            "nexusmods.com"
         ],
         "Tiendas": [
             "eneba.com", "instant-gaming.com", "pccomponentes.com",
@@ -97,11 +113,6 @@ TAXONOMIA_BASE = {
         ],
     },
     "Deportes": {
-        "Directos": [
-            "fctv33.homes", "pirlotves.net", "pirlotv.fr",
-            "rojadirectvonline.pl", "rojadirecta", "fbstream.me",
-            "nbastreams.app", "streambible.org"
-        ],
         "NBA": [
             "nba.com", "basketball-reference.com"
         ],
@@ -136,8 +147,7 @@ TAXONOMIA_BASE = {
             "deepseek.com", "chat.deepseek.com", "claude.ai", "anthropic.com",
             "gemini.google.com", "aistudio.google.com", "antigravity.google.com",
             "arena.ai", "chat.z.ai", "ollama.com", "huggingface.co",
-            "perplexity.ai", "grok", "copilot.microsoft.com", "bypassai.ai",
-            "getmerlin.in"
+            "perplexity.ai", "grok", "copilot.microsoft.com"
         ],
         "_general": [
             "bing.com", "watermarkly.com", "online-sim.pro", "capcut.com",
@@ -179,7 +189,7 @@ TAXONOMIA_BASE = {
         "_general": [
             "wsj.com", "investing.com", "cnbc.com", "bloomberg.com", "ft.com",
             "reuters.com", "marketwatch.com", "elconfidencial.com", "plex.tv",
-            "nsfwyoutube.com", "netflix.com", "disneyplus.com", "primevideo.com",
+            "netflix.com", "disneyplus.com", "primevideo.com",
             "rtve.es", "ccma.cat", "3cat.cat", "imdb.com"
         ],
     },
@@ -200,7 +210,7 @@ def cargar_o_crear_config(config_path: Path) -> dict:
         "mover_inactivos": False,
         "mover_rotos": False,
         "aprender_de_uso": True,
-        "reddit_a_home": True,
+        "reddit_a_home": False,
         "excluir_substrings": EXCLUIR_POR_DEFECTO,
         "estructura": TAXONOMIA_BASE,
     }
@@ -254,7 +264,8 @@ def obtener_dominio_limpio(url: str) -> str:
     if url.startswith("javascript:"):
         return "Scripts"
     try:
-        host = urlparse(url).netloc.lower().removeprefix("www.")
+        host = urlparse(url).netloc.lower()
+        host = host[4:] if host.startswith("www.") else host
         partes = [p for p in host.split(".") if p]
         if len(partes) >= 3 and partes[-2] in ("co", "com", "org", "net", "gob", "edu", "ac"):
             return partes[-3]
@@ -265,55 +276,82 @@ def obtener_dominio_limpio(url: str) -> str:
         return "web"
 
 
-def obtener_ultimo_perfil_usado():
-    rutas_local_state = [
-        Path(os.environ.get("LOCALAPPDATA", "")) / r"BraveSoftware\Brave-Browser\User Data\Local State",
-        Path(os.environ.get("APPDATA", "")) / r"BraveSoftware\Brave-Browser\User Data\Local State",
+def dirs_user_data() -> list[Path]:
+    sistema = platform.system()
+    home = Path.home()
+    if sistema == "Windows":
+        bases = [os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")]
+        return [Path(b) / "BraveSoftware" / "Brave-Browser" / "User Data" for b in bases if b]
+    if sistema == "Darwin":
+        return [home / "Library/Application Support/BraveSoftware/Brave-Browser"]
+    return [
+        home / ".config/BraveSoftware/Brave-Browser",
+        home / ".var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser",
+        home / "snap/brave/current/.config/BraveSoftware/Brave-Browser",
     ]
-    for state_path in rutas_local_state:
-        if state_path.exists():
-            try:
-                data = json.loads(state_path.read_text(encoding="utf-8"))
-                ultimo = data.get("profile", {}).get("last_used")
-                if ultimo:
-                    candidato = state_path.parent / ultimo / "Bookmarks"
-                    if candidato.exists():
-                        return candidato
-            except Exception:
-                pass
+
+
+def obtener_ultimo_perfil_usado():
+    for base in dirs_user_data():
+        state_path = base / "Local State"
+        if not state_path.exists():
+            continue
+        try:
+            data = json.loads(state_path.read_text(encoding="utf-8"))
+            ultimo = data.get("profile", {}).get("last_used")
+            candidato = base / ultimo / "Bookmarks" if ultimo else None
+            if candidato and candidato.exists():
+                return candidato
+        except Exception:
+            pass
     return None
 
 
 def buscar_archivos_bookmarks():
-    rutas_base = [
-        Path(os.environ.get("LOCALAPPDATA", "")) / "BraveSoftware",
-        Path(os.environ.get("APPDATA", "")) / "BraveSoftware",
+    return [
+        f for base in dirs_user_data() if base.exists()
+        for f in base.glob("*/Bookmarks") if f.is_file()
     ]
-    encontrados = []
-    for base in rutas_base:
-        if base.exists():
-            for archivo in base.rglob("Bookmarks"):
-                if archivo.is_file() and "Backup" not in archivo.name:
-                    encontrados.append(archivo)
-    return encontrados
 
 
 def encontrar_ejecutable_brave():
-    posibles = [
-        Path(os.environ.get("PROGRAMFILES", "")) / r"BraveSoftware\Brave-Browser\Application\brave.exe",
-        Path(os.environ.get("PROGRAMFILES(X86)", "")) / r"BraveSoftware\Brave-Browser\Application\brave.exe",
-        Path(os.environ.get("LOCALAPPDATA", "")) / r"BraveSoftware\Brave-Browser\Application\brave.exe",
-    ]
-    for ruta in posibles:
-        if ruta.exists():
-            return str(ruta)
-    return None
+    sistema = platform.system()
+    if sistema == "Windows":
+        posibles = [
+            Path(os.environ.get(var, "")) / r"BraveSoftware\Brave-Browser\Application\brave.exe"
+            for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
+        ]
+    elif sistema == "Darwin":
+        posibles = [Path("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser")]
+    else:
+        for nombre in ("brave-browser", "brave", "brave-browser-stable"):
+            ruta = shutil.which(nombre)
+            if ruta:
+                return ruta
+        return None
+    return next((str(r) for r in posibles if r.exists()), None)
+
+
+def _ejecutar(cmd: list[str]):
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except FileNotFoundError:
+        pass
 
 
 def cerrar_brave():
     print(f"{C_YELLOW}Cerrando Brave...{C_RESET}")
-    subprocess.run(["taskkill", "/F", "/IM", "brave.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(1.5)
+    sistema = platform.system()
+    if sistema == "Windows":
+        _ejecutar(["taskkill", "/IM", "brave.exe"])
+        time.sleep(3)
+        _ejecutar(["taskkill", "/F", "/IM", "brave.exe"])
+    else:
+        nombres = ["Brave Browser"] if sistema == "Darwin" else ["brave", "brave-browser"]
+        for n in nombres:
+            _ejecutar(["pkill", "-x", n])
+        time.sleep(3)
+    time.sleep(1)
 
 
 def abrir_brave(exe_path):
@@ -332,8 +370,16 @@ def extraer_enlaces(nodo, lista_enlaces):
             extraer_enlaces(hijo, lista_enlaces)
 
 
+def max_id(nodo) -> int:
+    try:
+        actual = int(nodo.get("id", 0))
+    except (TypeError, ValueError):
+        actual = 0
+    return max([actual] + [max_id(h) for h in nodo.get("children", [])])
+
+
 def crear_carpeta(nombre, hijos, id_contador):
-    ahora = str(int(datetime.now().timestamp() * 1000000))
+    ahora = str(ahora_webkit_us())
     return {
         "children": hijos,
         "date_added": ahora,
@@ -343,6 +389,10 @@ def crear_carpeta(nombre, hijos, id_contador):
         "name": nombre,
         "type": "folder"
     }
+
+
+def ahora_webkit_us() -> int:
+    return int(time.time() * 1_000_000) + WEBKIT_EPOCH_OFFSET_US
 
 
 def webkit_a_unix_us(valor_str: str) -> int:
@@ -428,10 +478,20 @@ def comprobar_url_activa(url: str, timeout: float = 4.0) -> tuple[bool, str]:
     return False, "sin respuesta"
 
 
+def es_url_publica(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    if not host or host == "localhost" or host.endswith((".local", ".internal", ".lan")):
+        return False
+    try:
+        return ipaddress.ip_address(host).is_global
+    except ValueError:
+        return "." in host
+
+
 def verificar_urls_en_lote(enlaces: list, workers: int = 12, timeout: float = 4.0) -> dict:
     candidatas = [
         e.get("url", "") for e in enlaces
-        if e.get("url", "").startswith(("http://", "https://"))
+        if e.get("url", "").startswith(("http://", "https://")) and es_url_publica(e.get("url", ""))
     ]
     unicas = list(dict.fromkeys(candidatas))
     resultados = {}
@@ -462,18 +522,25 @@ def construir_estructura_efectiva(estructura_base: dict, uso_data: dict, aprende
     return efectiva
 
 
+def _coincide(kw: str, texto: str, host: str) -> bool:
+    kw = kw.lower()
+    if "." in kw and " " not in kw and "/" not in kw:
+        return f".{kw}." in f".{host}."
+    return kw in texto
+
+
 def clasificar_con_estructura(enlace, estructura: dict):
-    texto = f"{enlace.get('name', '')} {enlace.get('url', '')}".lower()
+    url = enlace.get("url", "")
+    host = (urlparse(url).hostname or "").lower()
+    texto = f"{enlace.get('name', '')} {url}".lower()
 
     for carpeta, grupos in estructura.items():
         for sub, keywords in grupos.items():
-            if sub == "_general":
-                continue
-            if any(kw.lower() in texto for kw in keywords):
+            if sub != "_general" and any(_coincide(kw, texto, host) for kw in keywords):
                 return carpeta, sub
 
     for carpeta, grupos in estructura.items():
-        if any(kw.lower() in texto for kw in grupos.get("_general", [])):
+        if any(_coincide(kw, texto, host) for kw in grupos.get("_general", [])):
             return carpeta, None
 
     return None
@@ -527,6 +594,7 @@ def actualizar_aprendizaje_personal(asignaciones: list, uso_data: dict, referenc
     ultimo_visto_map = uso_data.setdefault("ultimo_last_used_visto", {})
 
     dominios_por_carpeta = defaultdict(Counter)
+    primera_ejecucion = not ultimo_visto_map
 
     for enlace, carpeta in asignaciones:
         url = enlace.get("url", "")
@@ -537,11 +605,13 @@ def actualizar_aprendizaje_personal(asignaciones: list, uso_data: dict, referenc
             last_us > prev_last_us or ((referencia_us - last_us) // 1_000_000) <= (14 * 86400)
         )
 
-        if last_us > prev_last_us:
+        if last_us > prev_last_us and not primera_ejecucion:
             ultimo_visto_map[url] = last_us
             visitas_prev[url] = int(visitas_prev.get(url, 0)) + 1
             pop_carpetas[carpeta] = int(pop_carpetas.get(carpeta, 0)) + 2
         elif abierto_recientemente:
+            if last_us > prev_last_us:
+                ultimo_visto_map[url] = last_us
             visitas_prev[url] = max(int(visitas_prev.get(url, 0)), 1)
             pop_carpetas[carpeta] = int(pop_carpetas.get(carpeta, 0)) + 1
 
@@ -563,25 +633,30 @@ def procesar_perfil(ruta_bookmarks: Path, cfg: dict, uso_data: dict, args):
     with open(ruta_bookmarks, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    roots = data.get("roots", {})
+    claves = ["bookmark_bar"] if args.scope == "bar" else [k for k, v in roots.items() if isinstance(v, dict)]
     todos_enlaces = []
-    for raiz in data.get("roots", {}).values():
-        if isinstance(raiz, dict):
-            extraer_enlaces(raiz, todos_enlaces)
+    for k in claves:
+        if isinstance(roots.get(k), dict):
+            extraer_enlaces(roots[k], todos_enlaces)
+    id_seq = max(max_id(r) for r in roots.values() if isinstance(r, dict)) + 1
 
     excluidos_sub = cfg.get("excluir_substrings", [])
-    reddit_a_home = bool(cfg.get("reddit_a_home", True))
+    reddit_a_home = bool(cfg.get("reddit_a_home", False))
     urls_vistas = set()
     enlaces_unicos = []
     excluidos = 0
+    conservados = []
 
     for enlace in todos_enlaces:
         url = enlace.get("url", "")
         nombre = enlace.get("name", "")
-        if not url or url.startswith("chrome://") or url.startswith("brave://"):
+        if not url:
             continue
         texto_check = f"{nombre} {url}".lower()
-        if any(ex.lower() in texto_check for ex in excluidos_sub):
+        if url.startswith(("chrome://", "brave://")) or any(ex.lower() in texto_check for ex in excluidos_sub):
             excluidos += 1
+            conservados.append(enlace)  # nunca se borran: quedan al final de la barra
             continue
 
         normalizado = normalizar_enlace(enlace, reddit_a_home)
@@ -679,7 +754,6 @@ def procesar_perfil(ruta_bookmarks: Path, cfg: dict, uso_data: dict, args):
             orden_principales.append(especial)
 
     carpetas_finales = []
-    id_seq = 1000
     total = max(len(enlaces_unicos), 1)
 
     print(f"\n  {C_CYAN}{'CARPETA / SUBCARPETA':<28} | {'ITEMS':<6} | {'USO':<4} | DISTRIBUCIÓN{C_RESET}")
@@ -749,12 +823,17 @@ def procesar_perfil(ruta_bookmarks: Path, cfg: dict, uso_data: dict, args):
     shutil.copy2(ruta_bookmarks, backup_path)
     print(f"  {C_GREEN}[OK]{C_RESET} Backup: {backup_path.name}")
 
-    data["roots"]["bookmark_bar"]["children"] = carpetas_finales
-    if "checksum" in data:
-        del data["checksum"]
+    roots["bookmark_bar"]["children"] = carpetas_finales + conservados
+    if args.scope == "all":
+        for k in ("other", "synced"):
+            if isinstance(roots.get(k), dict):
+                roots[k]["children"] = []  # ya consolidados en la barra
+    data.pop("checksum", None)
 
-    with open(ruta_bookmarks, "w", encoding="utf-8") as f:
+    tmp = ruta_bookmarks.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=3, ensure_ascii=False)
+    os.replace(tmp, ruta_bookmarks)
 
 
 def main():
@@ -769,9 +848,15 @@ def main():
     parser.add_argument("--show-stale", action="store_true", help="Muestra listado de marcadores inactivos.")
     parser.add_argument("--move-stale", action="store_true", help="Mueve marcadores inactivos a 'Inactivos'.")
     parser.add_argument("--move-broken", action="store_true", help="Mueve URLs rotas a 'Rotos'.")
+    parser.add_argument("--scope", choices=["bar", "all"], default="bar",
+                        help="bar: solo la barra de marcadores (por defecto). all: barra + Otros + Móvil, consolidados en la barra.")
+    parser.add_argument("--profile", type=str, default=None, help="Nombre de carpeta del perfil (Default, 'Profile 1'...).")
+    parser.add_argument("--yes", "-y", action="store_true", help="No pedir confirmación antes de cerrar Brave.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args()
 
-    os.system("")
+    if os.name == "nt":
+        os.system("")
     print(f"{C_BOLD}{C_CYAN}=== BRAVE BOOKMARK ORGANIZER (PRO) ==={C_RESET}")
 
     base_dir = Path(__file__).resolve().parent
@@ -781,7 +866,15 @@ def main():
     cfg = cargar_o_crear_config(cfg_path)
     uso_data = cargar_perfil_uso(uso_path)
 
-    ruta_objetivo = obtener_ultimo_perfil_usado()
+    if args.profile:
+        ruta_objetivo = next(
+            (b / args.profile / "Bookmarks" for b in dirs_user_data() if (b / args.profile / "Bookmarks").exists()), None
+        )
+        if not ruta_objetivo:
+            print(f"{C_RED}[ERROR] No existe el perfil '{args.profile}'.{C_RESET}")
+            return
+    else:
+        ruta_objetivo = obtener_ultimo_perfil_usado()
     if ruta_objetivo:
         print(f"{C_GREEN}[AUTO]{C_RESET} Último perfil: {C_BOLD}{ruta_objetivo.parent.name}{C_RESET}")
     else:
@@ -794,6 +887,11 @@ def main():
 
     exe_brave = encontrar_ejecutable_brave()
     if not args.dry_run:
+        if not args.yes:
+            r = input("Se cerrará Brave para poder escribir los marcadores. ¿Continuar? [s/N] ")
+            if r.strip().lower() not in ("s", "si", "sí", "y", "yes"):
+                print("Cancelado.")
+                return
         cerrar_brave()
     procesar_perfil(ruta_objetivo, cfg, uso_data, args)
     if not args.dry_run:

@@ -1,0 +1,337 @@
+{
+  "min_para_carpeta_auto": 3,
+  "stale_days": 90,
+  "mover_inactivos": false,
+  "mover_rotos": false,
+  "aprender_de_uso": true,
+  "reddit_a_home": false,
+  "excluir_substrings": [],
+  "estructura": {
+    "Redes": {
+      "Twitch": [
+        "twitch.tv",
+        "nightbot.tv",
+        "streamlabs.com",
+        "streamelements.com",
+        "kick.com",
+        "obsproject.com",
+        "restream.io"
+      ],
+      "Discord": [
+        "discord.com",
+        "discord.gg",
+        "mee6.xyz",
+        "carl.gg",
+        "dyno.gg",
+        "top.gg"
+      ],
+      "Herramientas": [
+        "ssstwitter.com",
+        "snapinsta",
+        "snaptik",
+        "cobalt.tools"
+      ],
+      "_general": [
+        "youtube.com",
+        "x.com",
+        "twitter.com",
+        "reddit.com",
+        "instagram.com",
+        "tiktok.com",
+        "linkedin.com",
+        "threads.net",
+        "mixcloud.com"
+      ]
+    },
+    "Motor": {
+      "Setups": [
+        "setup",
+        "iraceplan.com",
+        "tracktitan.io",
+        "briankoponen.com",
+        "ultimatesetuphub.com",
+        "simracingsetup.com",
+        "f1setup.it",
+        "save.f1setup.it",
+        "f1laps.com",
+        "coachdaveacademy.com",
+        "popometer.io"
+      ],
+      "F1": [
+        "formula1.com",
+        "fantasy.formula1.com",
+        "f1.com",
+        "burnoutf1.com",
+        "soymotor.com",
+        "flipax.es",
+        "foroactivo.com",
+        "tiroalpalo.me",
+        "tiroalpalo.org",
+        "f1.tfeed.net",
+        "tokyvideo.com",
+        "giskard",
+        "racenet.com",
+        "motorsport.com",
+        "autosport.com",
+        "the-race.com"
+      ],
+      "iRacing": [
+        "iracing.com",
+        "iracing.es",
+        "garage61.net",
+        "worldsimseries.com",
+        "pitskill.io",
+        "lowfuelmotorsport.com"
+      ],
+      "Assetto": [
+        "assetto",
+        "assettoworld.com",
+        "assettorallygrb.wixsite.com"
+      ],
+      "_general": [
+        "simagic.com",
+        "asetek.com",
+        "moza",
+        "fanatec.com",
+        "sim-lab.eu",
+        "trakracer.com",
+        "wrc.com",
+        "motorsport"
+      ]
+    },
+    "Gaming": {
+      "EA FC": [
+        "futbin.com",
+        "easysbc.io",
+        "paletools",
+        "fut.gg",
+        "ea.com",
+        "eafc",
+        "fifa",
+        "ultimate-team",
+        "web-app"
+      ],
+      "NBA 2K": [
+        "2kdb.net",
+        "lockercodes.io",
+        "nba2k"
+      ],
+      "Mods": [
+        "promods.net",
+        "truckersmp.com",
+        "krashnz.com",
+        "modsfire.com",
+        "nexusmods.com"
+      ],
+      "Tiendas": [
+        "eneba.com",
+        "instant-gaming.com",
+        "pccomponentes.com",
+        "lifeinformatica.com",
+        "gumroad.com",
+        "steampowered.com",
+        "store.steampowered.com",
+        "epicgames.com",
+        "gog.com",
+        "humblebundle.com",
+        "cdkeys.com",
+        "g2a.com",
+        "coolmod.com"
+      ],
+      "_general": [
+        "socialclub.rockstargames.com",
+        "rockstargames.com",
+        "geoguessr.com",
+        "playstation.com",
+        "xbox.com",
+        "nintendo.com",
+        "steamdb.info",
+        "howlongtobeat.com"
+      ]
+    },
+    "Deportes": {
+      "NBA": [
+        "nba.com",
+        "basketball-reference.com"
+      ],
+      "Fútbol": [
+        "laliga.com",
+        "fantasy.laliga.com",
+        "onefootball.com",
+        "transfermarkt",
+        "sofascore.com"
+      ],
+      "_general": [
+        "espn.com",
+        "marca.com",
+        "as.com",
+        "mundodeportivo.com",
+        "sport.es"
+      ]
+    },
+    "Finanzas": {
+      "Cripto": [
+        "btcusd",
+        "dexrp.org",
+        "waltio.com",
+        "tax.waltio.com",
+        "delta.app",
+        "web.delta.app",
+        "ledger.com",
+        "coingecko.com",
+        "coinmarketcap.com",
+        "etherscan.io",
+        "solscan.io",
+        "crypto",
+        "bitcoin",
+        "ethereum",
+        "solana",
+        "decentralized"
+      ],
+      "Bolsa": [
+        "etoro.com",
+        "etoroview.etoro.app",
+        "fiscal.ai",
+        "financial-hub.es",
+        "berkshire",
+        "morningstar.com",
+        "seekingalpha.com",
+        "finviz.com",
+        "macrotrends.net",
+        "koyfin.com",
+        "ibkr",
+        "degiro",
+        "portfolio",
+        "stock"
+      ],
+      "_general": [
+        "tradingview.com",
+        "es.tradingview.com",
+        "marketcapof.com",
+        "sec.gov",
+        "banco",
+        "finance",
+        "invest",
+        "charts"
+      ]
+    },
+    "Herramientas": {
+      "IA": [
+        "chatgpt.com",
+        "chat.openai.com",
+        "platform.openai.com",
+        "deepseek.com",
+        "chat.deepseek.com",
+        "claude.ai",
+        "anthropic.com",
+        "gemini.google.com",
+        "aistudio.google.com",
+        "antigravity.google.com",
+        "arena.ai",
+        "chat.z.ai",
+        "ollama.com",
+        "huggingface.co",
+        "perplexity.ai",
+        "grok",
+        "copilot.microsoft.com"
+      ],
+      "_general": [
+        "bing.com",
+        "watermarkly.com",
+        "online-sim.pro",
+        "capcut.com",
+        "canva.com",
+        "figma.com",
+        "notion.so",
+        "obsidian.md",
+        "trello.com",
+        "ilovepdf.com",
+        "regex101.com",
+        "deepl.com",
+        "translate.google",
+        "bitwarden.com"
+      ]
+    },
+    "Dev": {
+      "Cloud": [
+        "cloudflare.com",
+        "dash.cloudflare.com",
+        "workers.dev",
+        "pages.dev",
+        "aws.amazon.com",
+        "console.aws.amazon.com",
+        "azure.microsoft.com",
+        "console.cloud.google.com",
+        "vercel.com",
+        "netlify.com",
+        "railway.app",
+        "render.com",
+        "supabase.com",
+        "docker.com"
+      ],
+      "Seguridad": [
+        "infisical.com",
+        "tryhackme.com",
+        "hackthebox.com",
+        "bitwarden.com"
+      ],
+      "_general": [
+        "github.com",
+        "gitlab.com",
+        "bitbucket.org",
+        "localhost",
+        "127.0.0.1",
+        "resend.com",
+        "brevo.com",
+        "stackoverflow.com",
+        "developer.mozilla.org",
+        "npmjs.com",
+        "pypi.org"
+      ]
+    },
+    "Correo": {
+      "_general": [
+        "mail.google.com",
+        "accounts.google.com",
+        "maps.google.com",
+        "calendar.google.com",
+        "drive.google.com",
+        "docs.google.com",
+        "outlook.live.com",
+        "outlook.office.com",
+        "proton.me"
+      ]
+    },
+    "Música": {
+      "_general": [
+        "spotify.com",
+        "open.spotify.com",
+        "music.youtube.com",
+        "music.amazon",
+        "soundcloud.com",
+        "bandcamp.com",
+        "music.apple.com"
+      ]
+    },
+    "Medios": {
+      "_general": [
+        "wsj.com",
+        "investing.com",
+        "cnbc.com",
+        "bloomberg.com",
+        "ft.com",
+        "reuters.com",
+        "marketwatch.com",
+        "elconfidencial.com",
+        "plex.tv",
+        "netflix.com",
+        "disneyplus.com",
+        "primevideo.com",
+        "rtve.es",
+        "ccma.cat",
+        "3cat.cat",
+        "imdb.com"
+      ]
+    }
+  }
+}
