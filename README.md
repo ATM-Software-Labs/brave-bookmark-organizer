@@ -1,78 +1,64 @@
 # Brave Bookmark Organizer
 
-Organizador local y open-source de marcadores de Brave desarrollado por ATM Software Labs.
+Organizador **local y open source** de marcadores de Brave, por [ATM Software Labs](https://github.com/ATM-Software-Labs). Agrupa por temática, ordena por uso real y detecta enlaces rotos o abandonados. Sin cuentas, sin nube.
 
-## Descripción general y enfoque local/privado
+🌐 **Configurador de reglas:** [sort.trujillomingorance.com](https://sort.trujillomingorance.com)
 
-Brave Bookmark Organizer es una herramienta diseñada para organizar y mejorar la gestión de marcadores en el navegador Brave. Se enfoca en proporcionar una solución local y privada, sin recopilar ni compartir datos personales. La herramienta permite a los usuarios clasificar y ordenar sus marcadores de manera eficiente, mejorando la navegación y la productividad.
+## Características
 
-## Características principales
+- **Carpetas y subcarpetas por temática**, ordenadas de mayor a menor uso real.
+- **Inactividad justa:** los días sin acceso se miden contra la última actividad registrada en Brave, no contra el calendario.
+- **Comprobación HTTP opcional** (`--check-urls`) para detectar enlaces caídos. Omite `localhost` y redes privadas.
+- **Aprendizaje local:** recuerda qué dominios abres para clasificar mejor la próxima vez.
+- **Seguro:** backup automático, escritura atómica, `--dry-run` y confirmación antes de cerrar Brave. Los marcadores excluidos o internos (`brave://`) nunca se borran.
+- **Multiplataforma:** Windows, macOS y Linux.
 
-- **Carpetas y subcarpetas por temática ordenadas por uso real**: Agrupa marcadores en carpetas y subcarpetas basadas en temáticas predefinidas y las ordena de mayor a menor uso real.
-- **Cálculo de inactividad por última visita registrada en Brave**: Mide los días sin acceso respecto a la última actividad registrada en Brave, permitiendo identificar marcadores que no se utilizan frecuentemente.
-- **Comprobación HTTP opcional con --check-urls**: Detecta enlaces rotos o caídos utilizando la opción `--check-urls`, asegurando que los marcadores apuntan a URLs válidas.
-- **Web configuradora en [sort.trujillomingorance.com](https://sort.trujillomingorance.com)**: Proporciona una interfaz web para configurar y personalizar las reglas de organización de marcadores.
+## Requisitos
 
-## Requisitos y preparación en local
+Python 3.8 o superior y Brave. No tiene dependencias externas.
 
-Para utilizar Brave Bookmark Organizer, asegúrate de tener instalado:
+## Uso
 
-- Python 3.8 o superior
-- Brave Browser
-
-## Uso y ejemplos de comandos
-
-### Ejemplo básico
-
-```
-python ordenar_brave_pro.py
-```
-
-### Ejemplo con simulación (dry-run)
-
-```
-python ordenar_brave_pro.py --dry-run
+```bash
+python ordenar_brave_pro.py --dry-run                  # simula, no modifica nada
+python ordenar_brave_pro.py                            # organiza (pide confirmación)
+python ordenar_brave_pro.py --check-urls --show-stale  # informe de rotos e inactivos
+python ordenar_brave_pro.py --move-stale --move-broken # los aparta en «Inactivos» y «Rotos»
+python ordenar_brave_pro.py --scope all                # barra + Otros + Móvil
+python ordenar_brave_pro.py --profile "Profile 1"      # otro perfil de Brave
 ```
 
-### Ejemplo con comprobación de URLs
+| Opción | Descripción |
+|---|---|
+| `--dry-run` | Simula sin tocar Brave ni el historial de uso |
+| `--scope bar\|all` | `bar` (por defecto) solo la barra; `all` consolida también «Otros» y «Móvil» |
+| `--profile NOMBRE` | Carpeta del perfil (`Default`, `Profile 1`…). Por defecto, el último usado |
+| `--check-urls` / `--timeout S` | Comprueba URLs por HTTP (timeout en segundos) |
+| `--stale-days N` / `--show-stale` | Umbral de inactividad y listado |
+| `--move-stale` / `--move-broken` | Mueve inactivos / rotos a su carpeta |
+| `--no-restart` / `--yes` | No reabrir Brave / no pedir confirmación |
+| `--config` / `--usage-file` | Rutas de `reglas.json` y `perfil_uso.json` |
 
-```
-python ordenar_brave_pro.py --check-urls
-```
+> **Privacidad:** el script no envía datos a ningún servidor. La única excepción es `--check-urls`, que contacta con cada sitio de tus marcadores para ver si responde.
 
-## Funcionamiento interno y estructura del proyecto
+## Reglas personalizadas
 
-### Archivos principales
+En la primera ejecución se crea `reglas.json` junto al script con la configuración por defecto (la misma que muestra la [web](https://sort.trujillomingorance.com), en `docs/presets/default.json`). Edítalo a mano o genéralo desde el configurador.
 
-- **ordenar_brave_pro.py**: Script principal que realiza la organización de marcadores.
-- **README.md**: Documentación del proyecto.
-- **config.json**: Archivo de configuración por defecto.
-- **usage.json**: Archivo que registra el historial de uso de los marcadores.
+Las palabras clave con punto (`github.com`) coinciden con el dominio y sus subdominios; el resto, con el título o la URL.
 
-### Persistencia local
+## Archivos
 
-La herramienta utiliza archivos JSON para almacenar la configuración y el historial de uso, garantizando que los datos se conserven entre ejecuciones.
+| Archivo | Función |
+|---|---|
+| `ordenar_brave_pro.py` | Script principal |
+| `reglas.json` | Tu configuración (se crea sola, ignorado por git) |
+| `perfil_uso.json` | Historial de uso aprendido (ignorado por git) |
+| `docs/` | Web en GitHub Pages |
 
-### Uso seguro
+## Información legal
 
-La herramienta se enfoca en la privacidad y la seguridad, evitando el envío de datos personales o sensibles a servidores externos.
-
-## Web / GitHub Pages
-
-La configuración y personalización de Brave Bookmark Organizer se pueden gestionar a través de la web en [sort.trujillomingorance.com](https://sort.trujillomingorance.com).
-
-## Licencia MIT
-
-Este proyecto está licenciado bajo la Licencia MIT. Para más detalles, consulta el archivo [LICENSE](LICENSE).
-
-Organizador local y open-source de marcadores de Brave desarrollado por ATM Software Labs.
-
-## Funcionalidades
-
-- **Carpetas y subcarpetas**: Agrupa marcadores por temática y los ordena de mayor a menor uso real.
-- **Inactividad por último acceso**: Mide los días sin acceso respecto a la última actividad registrada en Brave.
-- **Comprobación HTTP opcional**: Detecta enlaces rotos o caídos utilizando la opción `--check-urls`.
-- **Web configuradora**: Disponible en [sort.trujillomingorance.com](https://sort.trujillomingorance.com).
-
-## Uso rápido
-
+- **Licencia:** [MIT](LICENSE), © 2026 ATM Software Labs.
+- **Sin garantía:** se ofrece «tal cual». Haz una copia de seguridad propia y prueba con `--dry-run`. Ver [DISCLAIMER.md](DISCLAIMER.md).
+- **Marcas:** proyecto independiente, sin afiliación con Brave Software, Inc. «Brave» es marca de su titular.
+- **Privacidad:** [PRIVACY.md](PRIVACY.md) · **Seguridad:** [SECURITY.md](SECURITY.md) · **Contribuir:** [CONTRIBUTING.md](CONTRIBUTING.md) · [Código de conducta](CODE_OF_CONDUCT.md) · [Cambios](CHANGELOG.md)

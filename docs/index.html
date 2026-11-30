@@ -1,56 +1,95 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>sort · Brave Bookmark Organizer — ATM Software Labs</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sort · Organizador de marcadores para Brave</title>
+  <meta name="description" content="Organiza los marcadores de Brave por temática y uso real. Local, privado y open source.">
+  <meta name="theme-color" content="#0b0b12">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>sort · Brave Bookmark Organizer</h1>
-    <p>Organizador local de marcadores de Brave con carpetas, subcarpetas, aprendizaje por uso real y comprobación de enlaces.</p>
+  <header class="top">
+    <a class="brand" href="#"><span class="logo"></span>sort</a>
+    <nav aria-label="Principal">
+      <a href="#funciones">Funciones</a>
+      <a href="#configurador">Configurador</a>
+      <a href="#cli">Comandos</a>
+      <a class="pill" href="https://github.com/ATM-Software-Labs/brave-bookmark-organizer">GitHub</a>
+    </nav>
   </header>
-  <nav>
-    <a href="#config">Configurador</a>
-    <a href="#cli">Comandos CLI</a>
-    <a href="#arch">Arquitectura</a>
-  </nav>
+
   <main>
-    <section id="arch">
-      <h2>Arquitectura</h2>
-      <div class="card">
-        <h3>Uso real sin penalizar pausas</h3>
-        <p>Calcula inactividad respecto a la última actividad registrada en Brave, no por días de calendario.</p>
+    <section class="hero">
+      <span class="badge">Local · Privado · Open source</span>
+      <h1>Tus marcadores de Brave,<br><em>ordenados por uso real.</em></h1>
+      <p class="lead">Agrupa por temática, sube lo que más usas, detecta enlaces rotos y olvidados. Todo en tu equipo, sin cuentas ni nube.</p>
+      <div class="cta">
+        <a class="btn primary" href="#configurador">Crear mis reglas</a>
+        <a class="btn" href="#cli">Ver comandos</a>
       </div>
-      <div class="card">
-        <h3>Carpetas y subcarpetas por uso</h3>
-        <p>Mueve arriba las carpetas y enlaces más usados y aprende dominios frecuentes en local.</p>
+      <div class="term" aria-label="Ejemplo de salida">
+        <div class="dots"><i></i><i></i><i></i></div>
+<pre><span class="m">$</span> python ordenar_brave_pro.py --dry-run --check-urls
+<span class="d">CARPETA / SUBCARPETA      ITEMS  USO</span>
+<b>Dev</b>                      <span class="g">42</span>     318  <span class="o">██████████</span>
+<b>Motor</b>                    <span class="g">37</span>     254  <span class="o">████████</span>
+  <span class="d">└─ iRacing</span>             12
+<b>Finanzas</b>                 <span class="g">19</span>     120  <span class="o">████</span>
+<span class="d">Únicos: 214 · Duplicados: 9 · Sin uso (&gt;=90d): 31</span>
+<span class="y">[DRY-RUN] No se modificó nada.</span></pre>
       </div>
     </section>
-    <section id="config">
-      <h2>Reglas personalizadas (reglas.json)</h2>
-      <div class="row">
-        <input id="catInput" placeholder="Carpeta (ej. Motor)" value="Motor" />
-        <input id="subInput" placeholder="Subcarpeta o _general" value="Setups" />
-        <input id="kwInput" placeholder="Dominios separados por coma" value="iraceplan.com, tracktitan.io" />
-        <button id="addRuleBtn" class="btn">Añadir</button>
+
+    <section id="funciones">
+      <h2>Qué hace</h2>
+      <div class="grid">
+        <article class="card wide"><h3>Orden por uso real</h3><p>Carpetas y marcadores se ordenan de mayor a menor uso, aprendiendo en local qué dominios abres de verdad.</p></article>
+        <article class="card"><h3>Inactividad justa</h3><p>Los días sin acceso se miden contra la última actividad de Brave, no contra el calendario: unas vacaciones no penalizan.</p></article>
+        <article class="card"><h3>Enlaces rotos</h3><p>Con <code>--check-urls</code> detecta URLs caídas. Omite localhost y redes privadas.</p></article>
+        <article class="card wide"><h3>Seguro por diseño</h3><p>Backup automático antes de escribir, escritura atómica y modo <code>--dry-run</code>. Los enlaces excluidos nunca se borran.</p></article>
       </div>
-      <div class="row">
-        <button id="downloadRulesBtn" class="btn primary">Descargar reglas.json</button>
-        <button id="copyRulesBtn" class="btn">Copiar JSON</button>
-        <button id="resetRulesBtn" class="btn">Restablecer</button>
-      </div>
-      <textarea id="editor"></textarea>
     </section>
+
+    <section id="configurador">
+      <h2>Configurador de reglas</h2>
+      <p class="sub">Añade dominios o palabras clave y descarga tu <code>reglas.json</code>. Se procesa en tu navegador; nada se envía.</p>
+      <div class="panel">
+        <div class="row">
+          <label>Carpeta<input id="catInput" value="Motor" autocomplete="off"></label>
+          <label>Subcarpeta<input id="subInput" value="Setups" placeholder="_general" autocomplete="off"></label>
+          <label class="grow">Dominios o palabras (separados por coma)<input id="kwInput" value="iraceplan.com, tracktitan.io" autocomplete="off"></label>
+          <button id="addRuleBtn" class="btn">Añadir</button>
+        </div>
+        <textarea id="editor" spellcheck="false" aria-label="Editor de reglas.json"></textarea>
+        <div class="row foot">
+          <span id="status" class="status" role="status"></span>
+          <span class="spacer"></span>
+          <button id="resetRulesBtn" class="btn ghost">Restablecer</button>
+          <button id="copyRulesBtn" class="btn">Copiar</button>
+          <button id="downloadRulesBtn" class="btn primary">Descargar reglas.json</button>
+        </div>
+      </div>
+    </section>
+
     <section id="cli">
-      <h2>Ejecución en terminal</h2>
-      <pre>python ordenar_brave_pro.py --dry-run --check-urls --show-stale</pre>
+      <h2>Comandos</h2>
+      <div class="cmds">
+        <div class="cmd"><code>python ordenar_brave_pro.py --dry-run</code><button class="copy" aria-label="Copiar">Copiar</button><p>Simula sin tocar nada</p></div>
+        <div class="cmd"><code>python ordenar_brave_pro.py --check-urls --show-stale</code><button class="copy" aria-label="Copiar">Copiar</button><p>Enlaces rotos e inactivos</p></div>
+        <div class="cmd"><code>python ordenar_brave_pro.py --move-stale --move-broken</code><button class="copy" aria-label="Copiar">Copiar</button><p>Los aparta en «Inactivos» y «Rotos»</p></div>
+        <div class="cmd"><code>python ordenar_brave_pro.py --scope all --profile "Profile 1"</code><button class="copy" aria-label="Copiar">Copiar</button><p>Consolida barra + Otros en otro perfil</p></div>
+      </div>
+      <p class="sub">Funciona en Windows, macOS y Linux con Python 3.8+. Cierra Brave antes de escribir (te pedirá confirmación).</p>
     </section>
   </main>
+
   <footer>
-    <p>sort.trujillomingorance.com &copy; 2023 ATM Software Labs</p>
+    <span>© 2026 <a href="https://github.com/ATM-Software-Labs">ATM Software Labs</a> · Licencia MIT</span>
+    <span><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="https://github.com/ATM-Software-Labs/brave-bookmark-organizer">GitHub</a></span>
   </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/main.js"></script>
 </body>
 </html>
