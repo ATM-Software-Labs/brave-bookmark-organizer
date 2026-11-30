@@ -5,3 +5,5 @@ perfil_uso.json
 estado_diario.json
 Bookmarks_backup_*.json
 .env
+
+.aider*
