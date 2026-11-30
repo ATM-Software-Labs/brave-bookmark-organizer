@@ -4,191 +4,53 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>sort · Brave Bookmark Organizer — ATM Software Labs</title>
-  <style>
-    :root {
-      --bg: #0f0f10;
-      --sidebar: #141416;
-      --card: #1b1b1e;
-      --card-hover: #222226;
-      --border: #2a2a2f;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --pill-bg: #26262b;
-      --pill-active: #ffffff;
-      --pill-active-text: #0f0f10;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-    .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-    aside {
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.95rem; padding: 6px 8px 18px; }
-    .brand-dot {
-      width: 24px; height: 24px; border-radius: 7px; background: var(--card);
-      border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.78rem;
-    }
-    .nav-item { padding: 8px 10px; border-radius: 8px; color: var(--muted); font-size: 0.88rem; margin-bottom: 4px; text-decoration: none; display: block; }
-    .nav-item.active, .nav-item:hover { background: var(--card); color: var(--text); }
-    .foot-note { font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
-    main { padding: 48px 28px 80px; max-width: 920px; width: 100%; margin: 0 auto; }
-    .hero { text-align: center; margin-bottom: 28px; }
-    .hero h1 { font-size: 2rem; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.02em; }
-    .hero p { color: var(--muted); margin: 0 auto 20px; max-width: 560px; font-size: 0.95rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .card h3 { margin: 0 0 6px; font-size: 0.95rem; font-weight: 600; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.84rem; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    input, textarea {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.88rem;
-    }
-    input { flex: 1; min-width: 150px; }
-    textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; }
-    button.btn {
-      background: var(--pill-bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 14px; font-size: 0.84rem; font-weight: 500; cursor: pointer;
-    }
-    button.btn.primary { background: var(--pill-active); color: var(--pill-active-text); border-color: var(--pill-active); font-weight: 600; }
-    pre { margin: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow: auto; font-size: 0.82rem; }
-    @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } aside { display: none; } }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="layout">
-    <aside>
-      <div>
-        <div class="brand"><span class="brand-dot">S</span><span>sort · ATM Labs</span></div>
-        <a class="nav-item active" href="#config">Configurador</a>
-        <a class="nav-item" href="#cli">Comandos CLI</a>
-        <a class="nav-item" href="#arch">Arquitectura</a>
+  <header>
+    <h1>sort · Brave Bookmark Organizer</h1>
+    <p>Organizador local de marcadores de Brave con carpetas, subcarpetas, aprendizaje por uso real y comprobación de enlaces.</p>
+  </header>
+  <nav>
+    <a href="#config">Configurador</a>
+    <a href="#cli">Comandos CLI</a>
+    <a href="#arch">Arquitectura</a>
+  </nav>
+  <main>
+    <section id="arch">
+      <h2>Arquitectura</h2>
+      <div class="card">
+        <h3>Uso real sin penalizar pausas</h3>
+        <p>Calcula inactividad respecto a la última actividad registrada en Brave, no por días de calendario.</p>
       </div>
-      <div class="foot-note">sort.trujillomingorance.com<br/>100% procesamiento local</div>
-    </aside>
-    <main>
-      <div class="hero">
-        <h1>sort.trujillomingorance.com</h1>
-        <p>Organizador local de marcadores de Brave con carpetas, subcarpetas, aprendizaje por uso real y comprobación de enlaces.</p>
+      <div class="card">
+        <h3>Carpetas y subcarpetas por uso</h3>
+        <p>Mueve arriba las carpetas y enlaces más usados y aprende dominios frecuentes en local.</p>
       </div>
-      <div class="grid-2" id="arch">
-        <div class="card">
-          <h3>Uso real sin penalizar pausas</h3>
-          <p>Calcula inactividad respecto a la última actividad registrada en Brave, no por días de calendario.</p>
-        </div>
-        <div class="card">
-          <h3>Carpetas y subcarpetas por uso</h3>
-          <p>Mueve arriba las carpetas y enlaces más usados y aprende dominios frecuentes en local.</p>
-        </div>
+    </section>
+    <section id="config">
+      <h2>Reglas personalizadas (reglas.json)</h2>
+      <div class="row">
+        <input id="catInput" placeholder="Carpeta (ej. Motor)" value="Motor" />
+        <input id="subInput" placeholder="Subcarpeta o _general" value="Setups" />
+        <input id="kwInput" placeholder="Dominios separados por coma" value="iraceplan.com, tracktitan.io" />
+        <button id="addRuleBtn" class="btn">Añadir</button>
       </div>
-      <div class="card" id="config" style="margin-bottom:18px;">
-        <h3>Reglas personalizadas (reglas.json)</h3>
-        <div class="row">
-          <input id="catInput" placeholder="Carpeta (ej. Motor)" value="Motor" />
-          <input id="subInput" placeholder="Subcarpeta o _general" value="Setups" />
-          <input id="kwInput" placeholder="Dominios separados por coma" value="iraceplan.com, tracktitan.io" />
-          <button class="btn" onclick="addRule()">Añadir</button>
-        </div>
-        <div class="row">
-          <button class="btn primary" onclick="downloadRules()">Descargar reglas.json</button>
-          <button class="btn" onclick="copyRules()">Copiar JSON</button>
-          <button class="btn" onclick="resetRules()">Restablecer</button>
-        </div>
-        <textarea id="editor"></textarea>
+      <div class="row">
+        <button id="downloadRulesBtn" class="btn primary">Descargar reglas.json</button>
+        <button id="copyRulesBtn" class="btn">Copiar JSON</button>
+        <button id="resetRulesBtn" class="btn">Restablecer</button>
       </div>
-      <div class="card" id="cli">
-        <h3>Ejecución en terminal</h3>
-        <pre>python ordenar_brave_pro.py --dry-run --check-urls --show-stale</pre>
-      </div>
-    </main>
-  </div>
-  <script>
-    const DEFAULT_RULES = {
-      min_para_carpeta_auto: 3,
-      stale_days: 90,
-      mover_inactivos: false,
-      mover_rotos: false,
-      aprender_de_uso: true,
-      reddit_a_home: true,
-      excluir_substrings: ["isardvdi", "gestioeducativa.gencat.cat", "empresaiformacio.org", "sbid"],
-      estructura: {
-        Redes: {
-          Twitch: ["twitch.tv", "nightbot.tv", "streamlabs.com", "kick.com"],
-          Discord: ["discord.com", "discord.gg", "mee6.xyz"],
-          Herramientas: ["ssstwitter.com"],
-          _general: ["youtube.com", "x.com", "twitter.com", "reddit.com", "mixcloud.com"]
-        },
-        Motor: {
-          Setups: ["setup", "iraceplan.com", "tracktitan.io", "briankoponen.com", "ultimatesetuphub.com", "simracingsetup.com", "f1setup.it", "f1laps.com"],
-          F1: ["formula1.com", "f1", "burnoutf1.com", "soymotor.com", "flipax.es", "tiroalpalo.me", "tfeed.net", "tokyvideo.com", "racenet.com"],
-          iRacing: ["iracing.com", "iracing.es", "garage61.net", "worldsimseries.com", "pitskill.io"],
-          Assetto: ["assetto", "assettoworld.com", "assettorallygrb.wixsite.com"],
-          _general: ["simagic.com", "asetek.com", "moza", "fanatec.com"]
-        },
-        Gaming: {
-          "EA FC": ["futbin.com", "easysbc.io", "paletools", "ea.com", "fifa"],
-          "NBA 2K": ["2kdb.net", "lockercodes.io"],
-          Mods: ["promods.net", "truckersmp.com", "krashnz.com", "modsfire.com", "steamunlocked.net"],
-          Tiendas: ["eneba.com", "instant-gaming.com", "pccomponentes.com", "lifeinformatica.com", "gumroad.com", "steampowered.com"],
-          _general: ["rockstargames.com", "geoguessr.com"]
-        },
-        Deportes: {
-          Directos: ["fctv33.homes", "pirlotves.net", "pirlotv.fr", "rojadirectvonline.pl", "fbstream.me", "nbastreams.app", "streambible.org"],
-          NBA: ["nba.com", "basketball-reference.com"],
-          Fútbol: ["laliga.com", "onefootball.com"],
-          _general: []
-        },
-        Finanzas: {
-          Cripto: ["btcusd", "dexrp.org", "waltio.com", "delta.app", "ledger.com", "crypto", "bitcoin"],
-          Bolsa: ["etoro.com", "etoroview.etoro.app", "fiscal.ai", "financial-hub.es", "berkshire", "portfolio"],
-          _general: ["tradingview.com", "marketcapof.com"]
-        },
-        Herramientas: {
-          IA: ["chatgpt.com", "deepseek.com", "claude.ai", "openai.com", "gemini.google.com", "aistudio.google.com", "antigravity.google.com", "arena.ai", "chat.z.ai", "ollama.com", "bypassai.ai", "getmerlin.in"],
-          _general: ["bing.com", "watermarkly.com", "online-sim.pro", "capcut.com"]
-        },
-        Dev: {
-          Cloud: ["cloudflare.com", "dash.cloudflare.com", "workers.dev", "pages.dev", "aws.amazon.com", "azure.microsoft.com", "vercel.com", "netlify.com"],
-          Seguridad: ["infisical.com", "tryhackme.com"],
-          _general: ["github.com", "resend.com", "localhost"]
-        },
-        Correo: { _general: ["mail.google.com", "accounts.google.com", "maps.google.com"] },
-        Música: { _general: ["spotify.com", "open.spotify.com", "music.youtube.com", "music.amazon"] },
-        Medios: { _general: ["wsj.com", "investing.com", "cnbc.com", "elconfidencial.com", "plex.tv", "nsfwyoutube.com"] }
-      }
-    };
-    const editor = document.getElementById("editor");
-    function resetRules() { editor.value = JSON.stringify(DEFAULT_RULES, null, 2); }
-    resetRules();
-    function addRule() {
-      const cat = document.getElementById("catInput").value.trim();
-      const sub = document.getElementById("subInput").value.trim() || "_general";
-      const kws = document.getElementById("kwInput").value.split(",").map(s => s.trim()).filter(Boolean);
-      if (!cat || !kws.length) return;
-      const obj = JSON.parse(editor.value);
-      obj.estructura[cat] = obj.estructura[cat] || { _general: [] };
-      obj.estructura[cat][sub] = obj.estructura[cat][sub] || [];
-      for (const kw of kws) { if (!obj.estructura[cat][sub].includes(kw)) obj.estructura[cat][sub].push(kw); }
-      editor.value = JSON.stringify(obj, null, 2);
-    }
-    function downloadRules() {
-      const blob = new Blob([editor.value], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "reglas.json";
-      a.click();
-    }
-    function copyRules() { navigator.clipboard.writeText(editor.value); }
-  </script>
+      <textarea id="editor"></textarea>
+    </section>
+    <section id="cli">
+      <h2>Ejecución en terminal</h2>
+      <pre>python ordenar_brave_pro.py --dry-run --check-urls --show-stale</pre>
+    </section>
+  </main>
+  <footer>
+    <p>sort.trujillomingorance.com &copy; 2023 ATM Software Labs</p>
+  </footer>
+  <script src="js/main.js"></script>
 </body>
 </html>
