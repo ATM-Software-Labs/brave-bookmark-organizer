@@ -1,64 +1,59 @@
-# Brave Bookmark Organizer
+# sort · Brave Bookmark Organizer
 
-Organizador **local y open source** de marcadores de Brave, por [ATM Software Labs](https://github.com/ATM-Software-Labs). Agrupa por temática, ordena por uso real y detecta enlaces rotos o abandonados. Sin cuentas, sin nube.
+Organizador local y open-source de marcadores de Brave desarrollado por **ATM Software Labs**.
 
-🌐 **Configurador de reglas:** [sort.trujillomingorance.com](https://sort.trujillomingorance.com)
+Web y configurador interactivo: [sort.trujillomingorance.com](https://sort.trujillomingorance.com)
 
-## Características
+## Características principales
 
-- **Carpetas y subcarpetas por temática**, ordenadas de mayor a menor uso real.
-- **Inactividad justa:** los días sin acceso se miden contra la última actividad registrada en Brave, no contra el calendario.
-- **Comprobación HTTP opcional** (`--check-urls`) para detectar enlaces caídos. Omite `localhost` y redes privadas.
-- **Aprendizaje local:** recuerda qué dominios abres para clasificar mejor la próxima vez.
-- **Seguro:** backup automático, escritura atómica, `--dry-run` y confirmación antes de cerrar Brave. Los marcadores excluidos o internos (`brave://`) nunca se borran.
-- **Multiplataforma:** Windows, macOS y Linux.
+- **Carpetas y subcarpetas por temática**: clasifica tus marcadores con una taxonomía editable (`reglas.json`) y agrupa automáticamente lo no clasificado por dominio o palabras clave.
+- **Orden por uso real**: aprende en local qué enlaces y carpetas abres más (`perfil_uso.json`) y los sube arriba en cada ejecución.
+- **Inactividad justa**: calcula los días sin acceso respecto a la última actividad registrada en Brave, sin penalizar pausas o vacaciones.
+- **Comprobación HTTP opcional (`--check-urls`)**: detecta enlaces rotos o caídos en paralelo.
+- **Modo demo y simulación**: prueba el organizador sin tocar tu navegador con `--demo` o `--dry-run`.
+- **100% local y privado**: backup automático antes de modificar `Bookmarks`, sin telemetría ni servidores externos.
 
 ## Requisitos
 
-Python 3.8 o superior y Brave. No tiene dependencias externas.
+- Python 3.10 o superior
+- Brave Browser
 
-## Uso
+## Uso rápido
 
 ```bash
-python ordenar_brave_pro.py --dry-run                  # simula, no modifica nada
-python ordenar_brave_pro.py                            # organiza (pide confirmación)
-python ordenar_brave_pro.py --check-urls --show-stale  # informe de rotos e inactivos
-python ordenar_brave_pro.py --move-stale --move-broken # los aparta en «Inactivos» y «Rotos»
-python ordenar_brave_pro.py --scope all                # barra + Otros + Móvil
-python ordenar_brave_pro.py --profile "Profile 1"      # otro perfil de Brave
+# Probar con marcadores de ejemplo en una copia temporal
+python ordenar_brave_pro.py --demo
+
+# Simular sobre tu perfil actual sin modificar Brave
+python ordenar_brave_pro.py --dry-run --show-stale
+
+# Ordenar marcadores comprobando URLs rotas
+python ordenar_brave_pro.py --check-urls
 ```
 
+### Opciones CLI
+
 | Opción | Descripción |
-|---|---|
-| `--dry-run` | Simula sin tocar Brave ni el historial de uso |
-| `--scope bar\|all` | `bar` (por defecto) solo la barra; `all` consolida también «Otros» y «Móvil» |
-| `--profile NOMBRE` | Carpeta del perfil (`Default`, `Profile 1`…). Por defecto, el último usado |
-| `--check-urls` / `--timeout S` | Comprueba URLs por HTTP (timeout en segundos) |
-| `--stale-days N` / `--show-stale` | Umbral de inactividad y listado |
-| `--move-stale` / `--move-broken` | Mueve inactivos / rotos a su carpeta |
-| `--no-restart` / `--yes` | No reabrir Brave / no pedir confirmación |
-| `--config` / `--usage-file` | Rutas de `reglas.json` y `perfil_uso.json` |
+| --- | --- |
+| `--demo` | Ordena marcadores de ejemplo en una carpeta temporal. |
+| `--dry-run` | Simula la organización sin modificar Brave ni el historial. |
+| `--bookmarks RUTA` | Ruta explícita a un archivo `Bookmarks` (otro perfil, macOS/Linux). |
+| `--check-urls` | Comprueba si las URLs responden vía HTTP. |
+| `--timeout N` | Tiempo máximo de espera por URL en segundos (por defecto `4.0`). |
+| `--stale-days N` | Días sin uso para marcar como inactivo (por defecto `90`). |
+| `--show-stale` | Muestra el listado de marcadores inactivos. |
+| `--move-stale` | Mueve marcadores inactivos a la carpeta `Inactivos`. |
+| `--move-broken` | Mueve URLs rotas a la carpeta `Rotos`. |
+| `--config RUTA` | Ruta al archivo de reglas (por defecto `reglas.json`). |
+| `--usage-file RUTA` | Ruta al archivo de aprendizaje (por defecto `perfil_uso.json`). |
+| `--no-restart` | No reabre Brave automáticamente al terminar. |
 
-> **Privacidad:** el script no envía datos a ningún servidor. La única excepción es `--check-urls`, que contacta con cada sitio de tus marcadores para ver si responde.
+## Estructura del proyecto
 
-## Reglas personalizadas
+- `ordenar_brave_pro.py`: script principal de organización.
+- `docs/`: landing page, demo en navegador, generador de scripts (`.bat`, `.ps1`, `.sh`) y editor de `reglas.json` publicados en GitHub Pages.
+- `reglas.json` / `perfil_uso.json`: generados en local al ejecutar el script (ignorados en Git).
 
-En la primera ejecución se crea `reglas.json` junto al script con la configuración por defecto (la misma que muestra la [web](https://sort.trujillomingorance.com), en `docs/presets/default.json`). Edítalo a mano o genéralo desde el configurador.
+## Licencia
 
-Las palabras clave con punto (`github.com`) coinciden con el dominio y sus subdominios; el resto, con el título o la URL.
-
-## Archivos
-
-| Archivo | Función |
-|---|---|
-| `ordenar_brave_pro.py` | Script principal |
-| `reglas.json` | Tu configuración (se crea sola, ignorado por git) |
-| `perfil_uso.json` | Historial de uso aprendido (ignorado por git) |
-| `docs/` | Web en GitHub Pages |
-
-## Información legal
-
-- **Licencia:** [MIT](LICENSE), © 2026 ATM Software Labs.
-- **Sin garantía:** se ofrece «tal cual». Haz una copia de seguridad propia y prueba con `--dry-run`. Ver [DISCLAIMER.md](DISCLAIMER.md).
-- **Marcas:** proyecto independiente, sin afiliación con Brave Software, Inc. «Brave» es marca de su titular.
-- **Privacidad:** [PRIVACY.md](PRIVACY.md) · **Seguridad:** [SECURITY.md](SECURITY.md) · **Contribuir:** [CONTRIBUTING.md](CONTRIBUTING.md) · [Código de conducta](CODE_OF_CONDUCT.md) · [Cambios](CHANGELOG.md)
+Licencia MIT. Consulta [LICENSE](LICENSE) para más detalles.
