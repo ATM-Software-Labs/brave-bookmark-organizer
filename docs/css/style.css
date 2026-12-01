@@ -39,7 +39,9 @@ h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;back
 .card{grid-column:span 2;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem;transition:transform .2s,border-color .2s}
 .card.wide{grid-column:span 3}
 .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--b) 50%,var(--border))}
-.card h3{font-size:1.05rem;margin-bottom:.4rem}
+.card h3 { display: flex; align-items: center; gap: 8px; }
+.ico { width: 18px; height: 18px; color: var(--accent, #fb542b); flex-shrink: 0; }
+{font-size:1.05rem;margin-bottom:.4rem}
 .card p{color:var(--muted);font-size:.95rem}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem}
 .row{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}

@@ -17,7 +17,17 @@
       status.textContent = 'JSON no válido: ' + e.message; status.className = 'status err'; return null;
     }
   };
-  const reset = () => { editor.value = JSON.stringify(defaults, null, 2); validate(); };
+  const reset = () => {
+    localStorage.removeItem('sort_rules');
+    editor.value = JSON.stringify(defaults, null, 2);
+    validate();
+  };
+  const applyRules = () => {
+    const o = validate();
+    if (!o) return say('Corrige el JSON primero');
+    localStorage.setItem('sort_rules', JSON.stringify(o, null, 2));
+    say('Reglas aplicadas y guardadas');
+  };
 
   const addRule = () => {
     const cat = $('catInput').value.trim();
@@ -40,6 +50,7 @@
 
   $('addRuleBtn').onclick = addRule;
   $('resetRulesBtn').onclick = reset;
+  $('applyRulesBtn').onclick = applyRules;
   $('copyRulesBtn').onclick = () => validate() && copy(editor.value);
   $('downloadRulesBtn').onclick = () => {
     if (!validate()) return say('Corrige el JSON primero');
@@ -52,5 +63,8 @@
     c.querySelector('.copy').onclick = () => copy(c.querySelector('code').textContent));
 
   // Misma configuración por defecto que el script (docs/presets/default.json)
-  fetch('presets/default.json').then(r => r.json()).then(j => { defaults = j; }).catch(() => {}).finally(reset);
+  fetch('presets/default.json').then(r => r.json()).then(j => { defaults = j; }).catch(() => {}).finally(() => {
+    const saved = localStorage.getItem('sort_rules');
+    if (saved) { editor.value = saved; validate(); } else { reset(); }
+  });
 })();
